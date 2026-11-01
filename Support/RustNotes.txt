@@ -43,3 +43,21 @@ RustTool
 		$ RUST_LOG=my_binary_name=debug cargo run
 
 		To write files: Use flexi_logger (for log) or tracing-appender (for tracing).
+Log
+	Processing inboxes...
+	Processing: C:\Users\JamesMc\Documents
+	Checking: C:\Users\JamesMc\Documents\desktop.ini
+	  Warning: destination exists for "C:\\Users\\JamesMc\\Documents\\desktop.ini", skipping
+	Checking: C:\Users\JamesMc\Documents\My Music
+	  Warning: skipping symlink/junction: C:\Users\JamesMc\Documents\My Music
+	Checking: C:\Users\JamesMc\Documents\My Pictures
+	  Warning: skipping symlink/junction: C:\Users\JamesMc\Documents\My Pictures
+	Checking: C:\Users\JamesMc\Documents\My Videos
+	  Warning: skipping symlink/junction: C:\Users\JamesMc\Documents\My Videos
+	Processing: C:\Users\JamesMc\Downloads
+	Checking: C:\Users\JamesMc\Downloads\desktop.ini
+	  Warning: destination exists for "C:\\Users\\JamesMc\\Downloads\\desktop.ini", skipping
+	Processing: C:\Users\JamesMc\OneDrive/Documents
+	  Skipping: not found
+	Processing: C:\Users\JamesMc\OneDrive/Pictures
+	  Skipping: not found
