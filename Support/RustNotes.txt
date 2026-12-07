@@ -61,3 +61,38 @@ Log
 	  Skipping: not found
 	Processing: C:\Users\JamesMc\OneDrive/Pictures
 	  Skipping: not found
+RustTool
+	RustTool\SourceCode on  main via 🦀 v1.99.1 took 6s
+	at 02:55:32 ❯ cargo run
+		Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+		 Running `target\debug\rusttool.exe`
+	Processing inboxes...
+	Processing: C:\Users\JamesMc\Documents
+	Checking: C:\Users\JamesMc\Documents\Custom Office Templates
+	Checking: C:\Users\JamesMc\Documents\desktop.ini
+	  Warning: destination exists for "C:\\Users\\JamesMc\\Documents\\desktop.ini", skipping
+	Checking: C:\Users\JamesMc\Documents\IISExpress
+	Checking: C:\Users\JamesMc\Documents\My Music
+	  Warning: skipping symlink/junction: C:\Users\JamesMc\Documents\My Music
+	Checking: C:\Users\JamesMc\Documents\My Pictures
+	  Warning: skipping symlink/junction: C:\Users\JamesMc\Documents\My Pictures
+	Checking: C:\Users\JamesMc\Documents\My Videos
+	  Warning: skipping symlink/junction: C:\Users\JamesMc\Documents\My Videos
+	Checking: C:\Users\JamesMc\Documents\My Web Sites
+	Checking: C:\Users\JamesMc\Documents\Visual Studio 18
+	Processing: C:\Users\JamesMc\Downloads
+	Checking: C:\Users\JamesMc\Downloads\desktop.ini
+	  Warning: destination exists for "C:\\Users\\JamesMc\\Downloads\\desktop.ini", skipping
+	Checking: C:\Users\JamesMc\Downloads\download.jpg
+	Checking: C:\Users\JamesMc\Downloads\dr_frm_manual.pdf
+	Checking: C:\Users\JamesMc\Downloads\Outlook for Windows Installer.exe
+	Checking: C:\Users\JamesMc\Downloads\PersonalData.dat
+	Checking: C:\Users\JamesMc\Downloads\ProcessExplorer.zip
+	Checking: C:\Users\JamesMc\Downloads\procexp64.exe
+	Checking: C:\Users\JamesMc\Downloads\ripgrep-15.2.0-aarch64-pc-windows-msvc.zip
+	Checking: C:\Users\JamesMc\Downloads\Seventh Chords A Refresher (1).md
+	Checking: C:\Users\JamesMc\Downloads\wiztree_4_34_setup.exe
+	Processing: C:\Users\JamesMc\OneDrive/Documents
+	  Skipping: not found
+	Processing: C:\Users\JamesMc\OneDrive/Pictures
+	  Skipping: not found
