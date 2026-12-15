@@ -177,3 +177,70 @@ fn hidden_and_system_attributes_detected()
 
     let _ = fs::remove_dir_all(&folder);
 }
+
+#[test]
+fn excluded_names_matched()
+{
+    let office_templates = Path::new("Documents/Custom Office Templates");
+    let outlook_files = Path::new("Documents/Outlook Files");
+    let desktop_ini = Path::new("Downloads/desktop.ini");
+
+    let is_office_templates = is_excluded_name(office_templates);
+    let is_outlook_files = is_excluded_name(outlook_files);
+    let is_desktop_ini = is_excluded_name(desktop_ini);
+
+    assert!(is_office_templates);
+    assert!(is_outlook_files);
+    assert!(is_desktop_ini);
+}
+
+#[test]
+fn excluded_names_matched_ignoring_case()
+{
+    let upper_case = Path::new("Documents/IISEXPRESS");
+    let lower_case = Path::new("Downloads/biglybt downloads");
+    let upper_case_desktop_ini = Path::new("Documents/DESKTOP.INI");
+
+    let is_upper_case = is_excluded_name(upper_case);
+    let is_lower_case = is_excluded_name(lower_case);
+    let is_upper_case_desktop_ini = is_excluded_name(upper_case_desktop_ini);
+
+    assert!(is_upper_case);
+    assert!(is_lower_case);
+    assert!(is_upper_case_desktop_ini);
+}
+
+#[test]
+fn excluded_prefix_matched_ignoring_case()
+{
+    let version_18 = Path::new("Documents/Visual Studio 18");
+    let version_2022 = Path::new("Documents/visual studio 2022");
+    let prefix_only = Path::new("Documents/Visual Studio");
+
+    let is_version_18 = is_excluded_name(version_18);
+    let is_version_2022 = is_excluded_name(version_2022);
+    let is_prefix_only = is_excluded_name(prefix_only);
+
+    assert!(is_version_18);
+    assert!(is_version_2022);
+    assert!(is_prefix_only);
+}
+
+#[test]
+fn other_names_not_excluded()
+{
+    let main = Path::new("Documents/Main");
+    let similar_name = Path::new("Documents/Outlook Files Backup");
+    let prefix_not_at_start = Path::new("Documents/My Visual Studio");
+    let normal_file = Path::new("Downloads/notes.txt");
+
+    let is_main = is_excluded_name(main);
+    let is_similar_name = is_excluded_name(similar_name);
+    let is_prefix_not_at_start = is_excluded_name(prefix_not_at_start);
+    let is_normal_file = is_excluded_name(normal_file);
+
+    assert!(!is_main);
+    assert!(!is_similar_name);
+    assert!(!is_prefix_not_at_start);
+    assert!(!is_normal_file);
+}

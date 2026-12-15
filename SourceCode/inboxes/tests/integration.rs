@@ -184,3 +184,43 @@ fn hidden_system_files_skipped_except_thumbnail_caches()
 
     let _ = fs::remove_dir_all(&profile);
 }
+
+#[test]
+fn excluded_items_skipped()
+{
+    // Own folder, so tests running in parallel can't share it.
+    let profile = env::temp_dir()
+        .join(format!("rusttool_exclude_test_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&profile);
+    let source_docs = profile.join("Documents");
+    let source_downloads = profile.join("Downloads");
+    let office_templates = source_docs.join("Custom Office Templates");
+    let iis_express = source_docs.join("IISEXPRESS");
+    let visual_studio = source_docs.join("Visual Studio 2022");
+    let biglybt = source_downloads.join("BiglyBT Downloads");
+    let main = source_docs.join("Main");
+    let normal_file = source_downloads.join("normal.txt");
+    for folder in [&office_templates, &iis_express, &visual_studio, &biglybt]
+    {
+        fs::create_dir_all(folder).unwrap();
+    }
+    fs::create_dir_all(&main).unwrap();
+    fs::write(&normal_file, "normal").unwrap();
+
+    let result = inboxes::process_with_profile(true, &profile);
+
+    let inbox = profile.join("Data").join("Inbox");
+    assert!(result.is_ok());
+    for folder in [&office_templates, &iis_express, &visual_studio, &biglybt]
+    {
+        let name = folder.file_name().unwrap();
+        assert!(folder.exists());
+        assert!(!inbox.join(name).exists());
+    }
+    assert!(!main.exists());
+    assert!(inbox.join("Main").exists());
+    assert!(!normal_file.exists());
+    assert!(inbox.join("normal.txt").exists());
+
+    let _ = fs::remove_dir_all(&profile);
+}

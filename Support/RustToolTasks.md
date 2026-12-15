@@ -94,13 +94,13 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
   - `error_exit` only exits in strict mode, so failures exit with 0.
 - [ ] **2.3 Add --dry-run**
   - Print what would be moved, without moving anything.
-- [ ] **2.4 Skip hidden and system files** (priority, in progress)
+- [x] **2.4 Skip hidden and system files**
   - [x] 2.4a Skip items with the Hidden or System attribute (Windows), and
     names starting with `.` (all platforms). Covers `desktop.ini`.
     Exception: thumbnail caches (`Thumbs.db`, `ehthumbs.db`) are moved,
     as Windows rebuilds them.
   - [x] 2.4b Tests.
-- [ ] **2.5 Add an exclude list** (priority)
+- [x] **2.5 Add an exclude list**
   - [x] 2.5a List in the code, matched ignoring case. Defaults, taken from
     the temporary `Data\Inbox\InboxesExclude` folder:
     `BiglyBT Downloads`, `Custom Office Templates`, `Default Project`,
@@ -108,7 +108,7 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
     with `Visual Studio`.
   - Also `desktop.ini` by name, as a backup to 2.4a for copies that have
     lost their attributes.
-  - [ ] 2.5b Tests.
+  - [x] 2.5b Tests.
   - Not excluded: `Main` (a one-off, should be moved).
   - Unconfirmed candidates: `WindowsPowerShell`, `PowerShell`,
     `My Games`, `Zoom`.
