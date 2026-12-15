@@ -78,12 +78,12 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
   - One blank line between the arrange, act and assert sections of each
     test. Best done after 1.9 and 1.10, which remove or rewrite several
     tests.
-- [ ] **1.14 Move unit tests into their own files**
+- [x] **1.14 Move unit tests into their own files**
   - `#[cfg(test)] mod tests;` in `lib.rs`, with the tests in `src/tests.rs`.
     Keeps access to private functions, unlike `tests/`. One commit per
     crate, as a pure move.
   - [x] 1.14a `inboxes`
-  - [ ] 1.14b `commands`
+  - [x] 1.14b `commands`
 
 ## Phase 2 - Safety
 
