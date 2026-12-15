@@ -23,11 +23,14 @@ impl CommandLine
         let mut matched_command: Option<Command> = None;
         let mut remaining_args = &args[..];
 
-        if let Some(first) = args.first()
+        let first_argument = args.first();
+        if let Some(first) = first_argument
         {
-            if !first.starts_with('-')
+            let is_option = first.starts_with('-');
+            if !is_option
             {
-                if let Some(cmd) = commands.iter().find(|c| c.name == *first)
+                let found_command = commands.iter().find(|c| c.name == *first);
+                if let Some(cmd) = found_command
                 {
                     matched_command = Some(cmd.clone());
                     remaining_args = &args[1..];
@@ -37,7 +40,8 @@ impl CommandLine
 
         if matched_command.is_none()
         {
-            if let Some(default) = commands.iter().find(|c| c.name.is_empty())
+            let default_command = commands.iter().find(|c| c.name.is_empty());
+            if let Some(default) = default_command
             {
                 matched_command = Some(default.clone());
             }
