@@ -1,0 +1,17 @@
+# Formatting settings for all crates in the workspace.
+#
+# Some of these settings are only available in nightly rustfmt, so format
+# with:
+#   cargo +nightly fmt
+#
+# Stable rustfmt ignores those settings and gives warnings.
+
+style_edition = "2024"
+max_width = 80
+hard_tabs = false
+tab_spaces = 4
+newline_style = "Unix"
+
+# Nightly only: opening braces on their own line (Allman style).
+brace_style = "AlwaysNextLine"
+control_brace_style = "AlwaysNextLine"
