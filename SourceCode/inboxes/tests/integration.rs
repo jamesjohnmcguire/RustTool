@@ -141,3 +141,46 @@ fn permission_denied_skipped_windows()
 
     assert!(res.is_ok());
 }
+
+#[cfg(windows)]
+#[test]
+fn hidden_system_files_skipped_except_thumbnail_caches()
+{
+    use std::process::Command;
+
+    // Own folder, so tests running in parallel can't share it.
+    let profile = env::temp_dir()
+        .join(format!("rusttool_hidden_test_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&profile);
+    let source_docs = profile.join("Documents");
+    fs::create_dir_all(&source_docs).unwrap();
+    // Not on the exclude list, so only the attributes can protect it.
+    let hidden_file = source_docs.join("hidden_system.dat");
+    let thumbs_db = source_docs.join("Thumbs.db");
+    let normal_file = source_docs.join("normal.txt");
+    fs::write(&hidden_file, "hidden").unwrap();
+    fs::write(&thumbs_db, "thumbs").unwrap();
+    fs::write(&normal_file, "normal").unwrap();
+    for file in [&hidden_file, &thumbs_db]
+    {
+        let status = Command::new("attrib")
+            .arg("+h")
+            .arg("+s")
+            .arg(file)
+            .status();
+        assert!(status.unwrap().success());
+    }
+
+    let result = inboxes::process_with_profile(true, &profile);
+
+    let inbox = profile.join("Data").join("Inbox");
+    assert!(result.is_ok());
+    assert!(hidden_file.exists());
+    assert!(!inbox.join("hidden_system.dat").exists());
+    assert!(!thumbs_db.exists());
+    assert!(inbox.join("Thumbs.db").exists());
+    assert!(!normal_file.exists());
+    assert!(inbox.join("normal.txt").exists());
+
+    let _ = fs::remove_dir_all(&profile);
+}

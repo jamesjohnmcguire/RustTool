@@ -93,7 +93,7 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
     names starting with `.` (all platforms). Covers `desktop.ini`.
     Exception: thumbnail caches (`Thumbs.db`, `ehthumbs.db`) are moved,
     as Windows rebuilds them.
-  - [ ] 2.4b Tests.
+  - [x] 2.4b Tests.
 - [ ] **2.5 Add an exclude list** (priority)
   - [x] 2.5a List in the code, matched ignoring case. Defaults, taken from
     the temporary `Data\Inbox\InboxesExclude` folder:
