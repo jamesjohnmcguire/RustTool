@@ -29,7 +29,7 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
   - Keep the Allman brace style (`brace_style`, `control_brace_style` =
     `AlwaysNextLine`). These settings need nightly rustfmt.
   - Match `max_width` to `.editorconfig` (80).
-- [ ] **1.6 Apply formatting**
+- [x] **1.6 Apply formatting**
   - Bring the code in line with `cargo +nightly fmt`, one type of change
     per commit, so later diffs only show real changes.
   - [x] 1.6a Write empty match arms as `=> ()`. Avoids rustfmt putting
@@ -44,7 +44,7 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
   - [x] 1.6e Join short multi-line expressions that fit on one line.
   - [x] 1.6f Wrap lines at 80 columns, with a full `cargo +nightly fmt`.
     After this, `cargo +nightly fmt --check` passes.
-  - [ ] 1.6g Wrap comments and string literals over 80 columns, which
+  - [x] 1.6g Wrap comments and string literals over 80 columns, which
     rustfmt leaves alone.
 - [ ] **1.7 Fix default clippy warnings**
   - Fix warnings from plain `cargo clippy --all-targets`.

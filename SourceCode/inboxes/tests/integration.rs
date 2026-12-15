@@ -19,7 +19,8 @@ fn make_temp_profile() -> PathBuf
 fn skip_on_destination_exists()
 {
     let profile = make_temp_profile();
-    // We'll call the library function with an explicit `profile` instead of setting env vars.
+    // We'll call the library function with an explicit `profile` instead of
+    // setting env vars.
 
     // Create source Documents with a file
     let source_docs = profile.join("Documents");
@@ -27,7 +28,8 @@ fn skip_on_destination_exists()
     let src_file = source_docs.join("hello.txt");
     fs::write(&src_file, "hello").unwrap();
 
-    // Create destination with an existing file of the same name to trigger AlreadyExists
+    // Create destination with an existing file of the same name to trigger
+    // AlreadyExists
     let dest = profile.join("Data").join("Inbox");
     fs::create_dir_all(&dest).unwrap();
     let dest_file = dest.join("hello.txt");
@@ -83,21 +85,24 @@ fn permission_denied_skipped_windows()
     let username =
         std::env::var("USERNAME").unwrap_or_else(|_| String::from(""));
 
-    // Try to deny full control for the current user on the protected dir. This may require elevated rights.
+    // Try to deny full control for the current user on the protected dir.
+    // This may require elevated rights.
     let deny_status = Command::new("icacls")
         .arg(&protected)
         .arg("/deny")
         .arg(format!("{}:F", username))
         .status();
 
-    // If we couldn't run icacls or it failed (likely due to lack of privileges), skip this test.
+    // If we couldn't run icacls or it failed (likely due to lack of
+    // privileges), skip this test.
     let deny_ok = match deny_status
     {
         Ok(s) if s.success() => true,
         Ok(s) =>
         {
             eprintln!(
-                "icacls returned non-success: {} - skipping Windows permission test",
+                "icacls returned non-success: {} - skipping Windows \
+                 permission test",
                 s
             );
             false
@@ -120,7 +125,8 @@ fn permission_denied_skipped_windows()
     // Running process() should not panic and should skip the protected dir
     let res = inboxes::process_with_profile(true, &profile);
 
-    // Try to remove the deny ACE we added. Use /remove:d to remove deny entries; if that fails, try /grant.
+    // Try to remove the deny ACE we added. Use /remove:d to remove deny
+    // entries; if that fails, try /grant.
     let _ = Command::new("icacls")
         .arg(&protected)
         .arg("/remove:d")

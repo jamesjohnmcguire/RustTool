@@ -72,7 +72,8 @@ fn process_entry(
 
     if path.is_dir()
     {
-        // Prefer atomic rename when possible so we can inspect std::io::ErrorKind.
+        // Prefer atomic rename when possible so we can inspect
+        // std::io::ErrorKind.
         let file_name = match path.file_name()
         {
             Some(n) => n,
@@ -143,7 +144,8 @@ fn process_entry(
                 }
                 _ =>
                 {
-                    // Fall back to fs_extra which can handle cross-volume moves.
+                    // Fall back to fs_extra which can handle cross-volume
+                    // moves.
                     match fs_extra::dir::move_dir(
                         &path,
                         &destination,
@@ -452,7 +454,8 @@ mod tests
             .as_millis();
         let profile = base.join(format!("rusttool_integration_{}", t));
 
-        // Call the processing function with the explicit test profile instead of setting env vars.
+        // Call the processing function with the explicit test profile
+        // instead of setting env vars.
 
         let source_docs = profile.join("Documents");
         fs::create_dir_all(&source_docs).unwrap();
@@ -483,7 +486,8 @@ mod tests
             .unwrap()
             .as_millis();
         let profile = base.join(format!("rusttool_integration_{}", t));
-        // Call processing against the explicit test profile rather than setting HOME.
+        // Call processing against the explicit test profile rather than
+        // setting HOME.
 
         let source_docs = profile.join("Documents");
         fs::create_dir_all(&source_docs).unwrap();
