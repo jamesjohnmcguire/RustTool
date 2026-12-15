@@ -1,14 +1,72 @@
-# ApiTest
-A library for testing web APIs with PHPUnit.
+# RustTool
+A command line tool for gathering files from common inbox folders into one
+place.
 
 If you like this, :star: star this project!
 
 ## Getting Started
 
+The `process` command moves the contents of these folders in the user's
+profile:
+
+- `Documents`
+- `Downloads`
+- `OneDrive/Documents`
+- `OneDrive/Pictures`
+
+into `Data/Inbox` in the user's profile. The profile is `USERPROFILE` on
+Windows and `HOME` on Unix.
+
+Items that already exist in `Data/Inbox` are skipped, as are symbolic links
+and junctions.
+
+**Caution:** This moves real files. Review the folders above before running
+it.
+
 ## Installation
 
 ### Git
 git clone https://github.com/jamesjohnmcguire/RustTool
+
+### Prerequisites
+- [Rust](https://www.rust-lang.org/tools/install) (stable)
+- On Windows, the Visual Studio C++ build tools
+
+### Building
+From the repository root:
+
+```
+DevelopmentTools\build.cmd          (Windows)
+DevelopmentTools/build.sh           (Unix, Git Bash)
+```
+
+Pass `clean` to either script to remove the build output.
+
+The Cargo workspace is in `SourceCode`, so `cargo build` and `cargo test` can
+also be run from there.
+
+On Windows, Git Bash's `/usr/bin/link` can hide the Visual Studio `link.exe`,
+causing link errors. If that happens, build from cmd or PowerShell instead.
+
+## Usage
+
+```
+rusttool process [-s | --strict]
+```
+
+| Option | Description |
+| --- | --- |
+| `-s`, `--strict` | Stop at the first error and exit with code 1. Without it, errors are reported as warnings and processing continues. |
+
+## Project Layout
+
+| Folder | Description |
+| --- | --- |
+| `SourceCode/rusttool` | The command line program |
+| `SourceCode/commands` | Command line argument parsing library |
+| `SourceCode/inboxes` | Inbox processing library |
+| `DevelopmentTools` | Build scripts |
+| `Support` | Notes and task list |
 
 ## Contributing
 

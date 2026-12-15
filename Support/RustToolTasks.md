@@ -22,7 +22,7 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
   - Remove unused `rand` from `inboxes` and `rusttool`.
   - Remove the commented-out `hello-rust` block in the workspace
     `Cargo.toml`.
-- [ ] **1.4 Rewrite README.md**
+- [x] **1.4 Rewrite README.md**
   - Replace the ApiTest / PHPUnit text with a description of RustTool,
     build steps and usage.
 - [ ] **1.5 Add rustfmt.toml**
