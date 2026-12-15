@@ -13,7 +13,7 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
   - Remove the stale `msbuild.exe` message.
   - Only run `cargo clean` when `clean` is passed. Stop running it on
     every build.
-- [ ] **1.2 Add build.sh**
+- [x] **1.2 Add build.sh**
   - Mirror build.cmd for Git Bash and Unix.
   - Note: in Git Bash, `/usr/bin/link` shadows the MSVC `link.exe`, so
     `cargo test` fails to link there. Builds that link must be run from
