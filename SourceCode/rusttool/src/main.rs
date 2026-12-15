@@ -18,7 +18,7 @@ fn main()
     let command_ref = command_line.command.as_ref();
 
     let strict =
-        command_ref.map_or(false, |cmd| cmd.does_option_exist("s", "strict"));
+        command_ref.is_some_and(|cmd| cmd.does_option_exist("s", "strict"));
 
     let ignore_errors = !strict;
 

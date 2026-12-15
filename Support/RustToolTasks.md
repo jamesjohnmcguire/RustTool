@@ -46,14 +46,14 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
     After this, `cargo +nightly fmt --check` passes.
   - [x] 1.6g Wrap comments and string literals over 80 columns, which
     rustfmt leaves alone.
-- [ ] **1.7 Fix default clippy warnings**
+- [x] **1.7 Fix default clippy warnings**
   - Fix warnings from plain `cargo clippy --all-targets`, one lint per
     commit.
   - [x] 1.7a `collapsible_if` in `command_line.rs`. Move calls into named
     variables between the nested `if`s, instead of merging the conditions.
   - [x] 1.7b `needless_borrow` in `inboxes/src/lib.rs`.
   - [x] 1.7c `bool_assert_comparison` in an `inboxes` test.
-  - [ ] 1.7d `unnecessary_map_or` in `main.rs`.
+  - [x] 1.7d `unnecessary_map_or` in `main.rs`.
   - Deferred: putting all assignments ahead of one combined `if` (needs
     `Option` combinators where values depend on each other).
 - [ ] **1.8 Decide on stricter clippy lints**
