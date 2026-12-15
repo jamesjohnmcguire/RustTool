@@ -38,7 +38,7 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
     rustfmt has no setting for this. Accepted for now, may revisit later
     (alternative: `#[rustfmt::skip]` on constructors).
   - [x] 1.6c Sort `use` statements.
-  - [ ] 1.6d Brace and block layout in `inboxes`. Opening braces on their
+  - [x] 1.6d Brace and block layout in `inboxes`. Opening braces on their
     own line, one-line `if`/`else` blocks expanded. Run rustfmt with a very
     wide `max_width`, so no lines are wrapped yet.
   - [ ] 1.6e Join short multi-line expressions that fit on one line.

@@ -3,7 +3,8 @@ use std::fs;
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-fn make_temp_profile() -> PathBuf {
+fn make_temp_profile() -> PathBuf
+{
     let base = env::temp_dir();
     let t = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis();
     let dir = base.join(format!("rusttool_test_{}", t));
@@ -12,7 +13,8 @@ fn make_temp_profile() -> PathBuf {
 }
 
 #[test]
-fn skip_on_destination_exists() {
+fn skip_on_destination_exists()
+{
     let profile = make_temp_profile();
     // We'll call the library function with an explicit `profile` instead of setting env vars.
 
@@ -41,7 +43,8 @@ fn skip_on_destination_exists() {
 
 #[cfg(unix)]
 #[test]
-fn permission_denied_skipped_unix() {
+fn permission_denied_skipped_unix()
+{
     use std::os::unix::fs::PermissionsExt;
 
     let profile = make_temp_profile();
@@ -63,7 +66,8 @@ fn permission_denied_skipped_unix() {
 
 #[cfg(windows)]
 #[test]
-fn permission_denied_skipped_windows() {
+fn permission_denied_skipped_windows()
+{
     use std::process::Command;
 
     let profile = make_temp_profile();
@@ -83,19 +87,23 @@ fn permission_denied_skipped_windows() {
         .status();
 
     // If we couldn't run icacls or it failed (likely due to lack of privileges), skip this test.
-    let deny_ok = match deny_status {
+    let deny_ok = match deny_status
+    {
         Ok(s) if s.success() => true,
-        Ok(s) => {
+        Ok(s) =>
+        {
             eprintln!("icacls returned non-success: {} - skipping Windows permission test", s);
             false
         }
-        Err(e) => {
+        Err(e) =>
+        {
             eprintln!("failed to run icacls ({}), skipping Windows permission test", e);
             false
         }
     };
 
-    if !deny_ok {
+    if !deny_ok
+    {
         return;
     }
 
