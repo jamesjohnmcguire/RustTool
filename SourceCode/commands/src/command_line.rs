@@ -114,8 +114,7 @@ impl CommandLine
             valid = false;
         }
 
-        Self
-        {
+        Self {
             command: matched_command,
             valid_arguments: valid,
         }

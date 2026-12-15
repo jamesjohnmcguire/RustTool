@@ -34,7 +34,7 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
     per commit, so later diffs only show real changes.
   - [x] 1.6a Write empty match arms as `=> ()`. Avoids rustfmt putting
     `{}` on its own line.
-  - [ ] 1.6b Put struct literal braces on the same line (`Self {`).
+  - [x] 1.6b Put struct literal braces on the same line (`Self {`).
     rustfmt has no setting for this.
   - [ ] 1.6c Sort `use` statements.
   - [ ] 1.6d Brace and block layout in `inboxes`. Opening braces on their

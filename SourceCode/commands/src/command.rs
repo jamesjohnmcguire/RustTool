@@ -16,8 +16,7 @@ impl Command
 {
     pub fn new(name: &str) -> Self
     {
-        Self
-        {
+        Self {
             name: name.to_string(),
             description: String::new(),
             options: Vec::new(),
@@ -32,8 +31,7 @@ impl Command
         description: &str,
     ) -> Self
     {
-        Self
-        {
+        Self {
             name: name.to_string(),
             description: description.to_string(),
             options,
