@@ -52,7 +52,7 @@ fn integration_skip_on_destination_exists()
     let dest_file = dest.join("hello.txt");
     fs::write(&dest_file, "existing").unwrap();
 
-    assert!(process_with_profile(true, &profile).is_ok());
+    assert!(process_with_profile(true, false, &profile).is_ok());
     assert!(src_file.exists());
     let dest_contents = fs::read_to_string(&dest_file).unwrap();
     assert_eq!(dest_contents, "existing");
@@ -81,7 +81,7 @@ fn integration_permission_denied_unix()
 
     fs::set_permissions(&protected, fs::Permissions::from_mode(0)).unwrap();
 
-    assert!(process_with_profile(true, &profile).is_ok());
+    assert!(process_with_profile(true, false, &profile).is_ok());
 
     fs::set_permissions(&protected, fs::Permissions::from_mode(0o755)).unwrap();
 }

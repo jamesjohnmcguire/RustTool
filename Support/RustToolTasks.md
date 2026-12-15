@@ -92,7 +92,7 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
     With no command, print usage and exit.
 - [ ] **2.2 Fix the exit code on failure**
   - `error_exit` only exits in strict mode, so failures exit with 0.
-- [ ] **2.3 Add --dry-run**
+- [x] **2.3 Add --dry-run**
   - Print what would be moved, without moving anything.
 - [x] **2.4 Skip hidden and system files**
   - [x] 2.4a Skip items with the Hidden or System attribute (Windows), and

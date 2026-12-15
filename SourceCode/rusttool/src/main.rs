@@ -2,8 +2,9 @@ use commands::{Command, CommandLine, CommandOption};
 
 fn main()
 {
-    let strict_command = CommandOption::new("s", "strict", false);
-    let options = vec![strict_command];
+    let strict_option = CommandOption::new("s", "strict", false);
+    let dry_run_option = CommandOption::new("d", "dry-run", false);
+    let options = vec![strict_option, dry_run_option];
     let process_command =
         Command::with_options("process", options, "Process inboxes");
     let commands = vec![process_command];
@@ -40,8 +41,9 @@ fn process_inboxes(command: &Command)
 {
     let strict = command.does_option_exist("s", "strict");
     let ignore_errors = !strict;
+    let dry_run = command.does_option_exist("d", "dry-run");
 
-    let result = inboxes::process(ignore_errors);
+    let result = inboxes::process(ignore_errors, dry_run);
     match result
     {
         Ok(_) => (),
@@ -59,6 +61,7 @@ fn print_usage()
     eprintln!("Commands:");
     eprintln!("  process          Process inboxes");
     eprintln!("    -s, --strict   Stop at the first error");
+    eprintln!("    -d, --dry-run  Show what would be moved, without moving");
 }
 
 fn error_exit(message: &str, strict: bool)

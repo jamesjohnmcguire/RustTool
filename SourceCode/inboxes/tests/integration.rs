@@ -36,7 +36,7 @@ fn skip_on_destination_exists()
     fs::write(&dest_file, "existing").unwrap();
 
     // Run processing; should not panic and should skip the existing destination
-    assert!(inboxes::process_with_profile(true, &profile).is_ok());
+    assert!(inboxes::process_with_profile(true, false, &profile).is_ok());
 
     // Source should still exist (skipped)
     assert!(src_file.exists());
@@ -63,7 +63,7 @@ fn permission_denied_skipped_unix()
     fs::set_permissions(&protected, fs::Permissions::from_mode(0)).unwrap();
 
     // Should not panic and should return Ok (skipping the protected dir)
-    assert!(inboxes::process_with_profile(true, &profile).is_ok());
+    assert!(inboxes::process_with_profile(true, false, &profile).is_ok());
 
     // Restore perms for cleanup
     fs::set_permissions(&protected, fs::Permissions::from_mode(0o755)).unwrap();
@@ -123,7 +123,7 @@ fn permission_denied_skipped_windows()
     }
 
     // Running process() should not panic and should skip the protected dir
-    let res = inboxes::process_with_profile(true, &profile);
+    let res = inboxes::process_with_profile(true, false, &profile);
 
     // Try to remove the deny ACE we added. Use /remove:d to remove deny
     // entries; if that fails, try /grant.
@@ -171,7 +171,7 @@ fn hidden_system_files_skipped_except_thumbnail_caches()
         assert!(status.unwrap().success());
     }
 
-    let result = inboxes::process_with_profile(true, &profile);
+    let result = inboxes::process_with_profile(true, false, &profile);
 
     let inbox = profile.join("Data").join("Inbox");
     assert!(result.is_ok());
@@ -207,7 +207,7 @@ fn excluded_items_skipped()
     fs::create_dir_all(&main).unwrap();
     fs::write(&normal_file, "normal").unwrap();
 
-    let result = inboxes::process_with_profile(true, &profile);
+    let result = inboxes::process_with_profile(true, false, &profile);
 
     let inbox = profile.join("Data").join("Inbox");
     assert!(result.is_ok());
@@ -221,6 +221,52 @@ fn excluded_items_skipped()
     assert!(inbox.join("Main").exists());
     assert!(!normal_file.exists());
     assert!(inbox.join("normal.txt").exists());
+
+    let _ = fs::remove_dir_all(&profile);
+}
+
+#[test]
+fn dry_run_moves_nothing()
+{
+    // Own folder, so tests running in parallel can't share it.
+    let profile = env::temp_dir()
+        .join(format!("rusttool_dry_run_test_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&profile);
+    let source_docs = profile.join("Documents");
+    let folder = source_docs.join("Main");
+    let file = source_docs.join("normal.txt");
+    fs::create_dir_all(&folder).unwrap();
+    fs::write(&file, "normal").unwrap();
+    // Inbox already exists, so a real move would succeed.
+    let inbox = profile.join("Data").join("Inbox");
+    fs::create_dir_all(&inbox).unwrap();
+
+    let result = inboxes::process_with_profile(true, true, &profile);
+
+    assert!(result.is_ok());
+    assert!(folder.exists());
+    assert!(file.exists());
+    assert!(!inbox.join("Main").exists());
+    assert!(!inbox.join("normal.txt").exists());
+
+    let _ = fs::remove_dir_all(&profile);
+}
+
+#[test]
+fn dry_run_does_not_create_inbox()
+{
+    // Own folder, so tests running in parallel can't share it.
+    let profile = env::temp_dir()
+        .join(format!("rusttool_dry_run_inbox_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&profile);
+    let source_docs = profile.join("Documents");
+    fs::create_dir_all(&source_docs).unwrap();
+
+    let result = inboxes::process_with_profile(true, true, &profile);
+
+    let inbox = profile.join("Data").join("Inbox");
+    assert!(result.is_ok());
+    assert!(!inbox.exists());
 
     let _ = fs::remove_dir_all(&profile);
 }

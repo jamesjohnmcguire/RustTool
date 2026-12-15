@@ -58,12 +58,15 @@ causing link errors. If that happens, build from cmd or PowerShell instead.
 ## Usage
 
 ```
-rusttool process [-s | --strict]
+rusttool process [-s | --strict] [-d | --dry-run]
 ```
 
 | Option | Description |
 | --- | --- |
 | `-s`, `--strict` | Stop at the first error and exit with code 1. Without it, errors are reported as warnings and processing continues. |
+| `-d`, `--dry-run` | Show what would be moved, and what would be skipped, without moving anything. |
+
+Running `rusttool` with no command prints usage and exits with code 1.
 
 ## Project Layout
 

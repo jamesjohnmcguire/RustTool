@@ -124,10 +124,32 @@ fn has_hidden_or_system_attributes(_metadata: &fs::Metadata) -> bool
     false
 }
 
+/// Reports what would happen to an item, without moving it.
+fn report_dry_run(path: &Path, destination: &Path)
+{
+    let file_name = match path.file_name()
+    {
+        Some(name) => name,
+        None => return,
+    };
+
+    let target = destination.join(file_name);
+    let target_exists = target.exists();
+    if target_exists
+    {
+        println!("  Would skip, destination exists: {}", path.display());
+    }
+    else
+    {
+        println!("  Would move: {}", path.display());
+    }
+}
+
 fn process_entry(
     entry: fs::DirEntry,
     destination: &Path,
     ignore_errors: bool,
+    dry_run: bool,
 ) -> Result<()>
 {
     let path = entry.path();
@@ -196,6 +218,12 @@ fn process_entry(
     if is_excluded
     {
         println!("  Skipping excluded item: {}", path.display());
+        return Ok(());
+    }
+
+    if dry_run
+    {
+        report_dry_run(&path, destination);
         return Ok(());
     }
 
@@ -416,10 +444,15 @@ fn process_entry(
 
 pub fn process_with_profile(
     ignore_errors: bool,
+    dry_run: bool,
     user_profile: &Path,
 ) -> Result<()>
 {
     println!("Processing inboxes...");
+    if dry_run
+    {
+        println!("Dry run: nothing will be moved.");
+    }
 
     let sources = vec![
         "/Documents",
@@ -429,7 +462,10 @@ pub fn process_with_profile(
     ];
 
     let destination = user_profile.join("Data").join("Inbox");
-    fs::create_dir_all(&destination)?;
+    if !dry_run
+    {
+        fs::create_dir_all(&destination)?;
+    }
 
     for base_source in &sources
     {
@@ -482,7 +518,7 @@ pub fn process_with_profile(
 
             let entry_path = entry.path();
 
-            match process_entry(entry, &destination, ignore_errors)
+            match process_entry(entry, &destination, ignore_errors, dry_run)
             {
                 Ok(_) => (),
                 Err(e) =>
@@ -508,7 +544,7 @@ pub fn process_with_profile(
     Ok(())
 }
 
-pub fn process(ignore_errors: bool) -> Result<()>
+pub fn process(ignore_errors: bool, dry_run: bool) -> Result<()>
 {
     let key = if cfg!(windows)
     {
@@ -523,7 +559,7 @@ pub fn process(ignore_errors: bool) -> Result<()>
         anyhow::bail!("This OS is not supported yet");
     };
     let user_profile = PathBuf::from(env::var(key)?);
-    process_with_profile(ignore_errors, &user_profile)
+    process_with_profile(ignore_errors, dry_run, &user_profile)
 }
 
 pub fn inbox(directory: &str) -> bool
