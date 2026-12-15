@@ -87,7 +87,7 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
 
 ## Phase 2 - Safety
 
-- [ ] **2.1 Require an explicit command**
+- [x] **2.1 Require an explicit command**
   - Running `rusttool` with no arguments currently processes the inboxes.
     With no command, print usage and exit.
 - [ ] **2.2 Fix the exit code on failure**

@@ -15,14 +15,34 @@ fn main()
         error_exit("Invalid arguments", true);
     }
 
-    let command_ref = command_line.command.as_ref();
+    let command = match command_line.command
+    {
+        Some(command) => command,
+        None =>
+        {
+            print_usage();
+            std::process::exit(1);
+        }
+    };
 
-    let strict =
-        command_ref.is_some_and(|cmd| cmd.does_option_exist("s", "strict"));
+    match command.name.as_str()
+    {
+        "process" => process_inboxes(&command),
+        _ =>
+        {
+            print_usage();
+            std::process::exit(1);
+        }
+    }
+}
 
+fn process_inboxes(command: &Command)
+{
+    let strict = command.does_option_exist("s", "strict");
     let ignore_errors = !strict;
 
-    match inboxes::process(ignore_errors)
+    let result = inboxes::process(ignore_errors);
+    match result
     {
         Ok(_) => (),
         Err(e) =>
@@ -30,6 +50,15 @@ fn main()
             error_exit(&format!("Processing failed: {}", e), strict);
         }
     }
+}
+
+fn print_usage()
+{
+    eprintln!("Usage: rusttool <command> [options]");
+    eprintln!();
+    eprintln!("Commands:");
+    eprintln!("  process          Process inboxes");
+    eprintln!("    -s, --strict   Stop at the first error");
 }
 
 fn error_exit(message: &str, strict: bool)
