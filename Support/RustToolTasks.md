@@ -18,7 +18,7 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
   - Note: in Git Bash, `/usr/bin/link` shadows the MSVC `link.exe`, so
     `cargo test` fails to link there. Builds that link must be run from
     PowerShell, cmd or a VS Developer prompt on Windows.
-- [ ] **1.3 Clean up Cargo manifests**
+- [x] **1.3 Clean up Cargo manifests**
   - Remove unused `rand` from `inboxes` and `rusttool`.
   - Remove the commented-out `hello-rust` block in the workspace
     `Cargo.toml`.
