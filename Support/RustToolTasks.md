@@ -30,8 +30,21 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
     `AlwaysNextLine`). These settings need nightly rustfmt.
   - Match `max_width` to `.editorconfig` (80).
 - [ ] **1.6 Apply formatting**
-  - Run the formatter once over all crates, as its own commit, so later
-    diffs only show real changes.
+  - Bring the code in line with `cargo +nightly fmt`, one type of change
+    per commit, so later diffs only show real changes.
+  - [x] 1.6a Write empty match arms as `=> ()`. Avoids rustfmt putting
+    `{}` on its own line.
+  - [ ] 1.6b Put struct literal braces on the same line (`Self {`).
+    rustfmt has no setting for this.
+  - [ ] 1.6c Sort `use` statements.
+  - [ ] 1.6d Brace and block layout in `inboxes`. Opening braces on their
+    own line, one-line `if`/`else` blocks expanded. Run rustfmt with a very
+    wide `max_width`, so no lines are wrapped yet.
+  - [ ] 1.6e Join short multi-line expressions that fit on one line.
+  - [ ] 1.6f Wrap lines at 80 columns, with a full `cargo +nightly fmt`.
+    After this, `cargo +nightly fmt --check` passes.
+  - [ ] 1.6g Wrap comments and string literals over 80 columns, which
+    rustfmt leaves alone.
 - [ ] **1.7 Fix default clippy warnings**
   - Fix warnings from plain `cargo clippy --all-targets`.
 - [ ] **1.8 Decide on stricter clippy lints**

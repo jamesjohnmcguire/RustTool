@@ -53,7 +53,7 @@ fn process_entry(entry: fs::DirEntry, destination: &Path, ignore_errors: bool) -
         }
 
         match fs::rename(&path, &target) {
-            Ok(_) => {}
+            Ok(_) => (),
             Err(e) => match e.kind() {
                 ErrorKind::AlreadyExists => {
                     eprintln!("  Warning: destination exists for {:?}, skipping", path);
@@ -66,7 +66,7 @@ fn process_entry(entry: fs::DirEntry, destination: &Path, ignore_errors: bool) -
                 _ => {
                     // Fall back to fs_extra which can handle cross-volume moves.
                     match fs_extra::dir::move_dir(&path, &destination, &move_options) {
-                        Ok(_) => {}
+                        Ok(_) => (),
                         Err(e2) => {
                             eprintln!("  Warning: failed to move dir {:?}: {}", path, e2);
                             if ignore_errors { return Ok(()); } else { return Err(anyhow::anyhow!("Failed to move dir {:?}: {}", path, e2)); }
@@ -92,7 +92,7 @@ fn process_entry(entry: fs::DirEntry, destination: &Path, ignore_errors: bool) -
         }
 
         match fs::rename(&path, &target) {
-            Ok(_) => {}
+            Ok(_) => (),
             Err(e) => match e.kind() {
                 ErrorKind::AlreadyExists => {
                     eprintln!("  Warning: destination exists for {:?}, skipping", path);
@@ -104,7 +104,7 @@ fn process_entry(entry: fs::DirEntry, destination: &Path, ignore_errors: bool) -
                 }
                 _ => {
                     match fs_extra::file::move_file(&path, &target, &fs_extra::file::CopyOptions::new()) {
-                        Ok(_) => {}
+                        Ok(_) => (),
                         Err(e2) => {
                             eprintln!("  Warning: failed to move file {:?}: {}", path, e2);
                             if ignore_errors { return Ok(()); } else { return Err(anyhow::anyhow!("Failed to move file {:?}: {}", path, e2)); }
@@ -158,7 +158,7 @@ pub fn process_with_profile(ignore_errors: bool, user_profile: &Path) -> Result<
             let entry_path = entry.path();
 
             match process_entry(entry, &destination, ignore_errors) {
-                Ok(_) => {}
+                Ok(_) => (),
                 Err(e) => {
                     if ignore_errors {
                         eprintln!("  Warning: failed to process {}: {}", entry_path.display(), e);

@@ -24,7 +24,7 @@ fn main()
 
     match inboxes::process(ignore_errors)
     {
-        Ok(_) => {}
+        Ok(_) => (),
         Err(e) =>
         {
             error_exit(&format!("Processing failed: {}", e), strict);
