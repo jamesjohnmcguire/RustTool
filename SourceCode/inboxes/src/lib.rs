@@ -148,7 +148,7 @@ fn process_entry(
                     // moves.
                     match fs_extra::dir::move_dir(
                         &path,
-                        &destination,
+                        destination,
                         &move_options,
                     )
                     {

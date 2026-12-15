@@ -51,7 +51,7 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
     commit.
   - [x] 1.7a `collapsible_if` in `command_line.rs`. Move calls into named
     variables between the nested `if`s, instead of merging the conditions.
-  - [ ] 1.7b `needless_borrow` in `inboxes/src/lib.rs`.
+  - [x] 1.7b `needless_borrow` in `inboxes/src/lib.rs`.
   - [ ] 1.7c `bool_assert_comparison` in an `inboxes` test.
   - [ ] 1.7d `unnecessary_map_or` in `main.rs`.
   - Deferred: putting all assignments ahead of one combined `if` (needs
