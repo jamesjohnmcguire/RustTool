@@ -53,12 +53,18 @@ impl Command
             .and_then(|v| v.as_deref())
     }
 
-    pub(crate) fn find_option_by_short(&self, short: &str) -> Option<&CommandOption>
+    pub(crate) fn find_option_by_short(
+        &self,
+        short: &str,
+    ) -> Option<&CommandOption>
     {
         self.options.iter().find(|o| o.short_name == short)
     }
 
-    pub(crate) fn find_option_by_long(&self, long: &str) -> Option<&CommandOption>
+    pub(crate) fn find_option_by_long(
+        &self,
+        long: &str,
+    ) -> Option<&CommandOption>
     {
         self.options.iter().find(|o| o.long_name == long)
     }

@@ -8,7 +8,11 @@ pub struct CommandOption
 
 impl CommandOption
 {
-    pub fn new(short_name: &str, long_name: &str, requires_parameter: bool) -> Self
+    pub fn new(
+        short_name: &str,
+        long_name: &str,
+        requires_parameter: bool,
+    ) -> Self
     {
         Self {
             short_name: short_name.to_string(),

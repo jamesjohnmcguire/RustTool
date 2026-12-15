@@ -72,7 +72,8 @@ mod tests
     {
         let options = vec![CommandOption::new("o", "output", true)];
         let commands = vec![Command::with_options("", options, "default")];
-        let cl = CommandLine::new(commands, make_args(&["--output", "/tmp/out"]));
+        let cl =
+            CommandLine::new(commands, make_args(&["--output", "/tmp/out"]));
         assert!(cl.valid_arguments);
         let cmd = cl.command.as_ref().unwrap();
         assert!(cmd.does_option_exist("o", "output"));
@@ -83,7 +84,8 @@ mod tests
     fn positional_parameters()
     {
         let commands = vec![Command::new("")];
-        let cl = CommandLine::new(commands, make_args(&["file1.txt", "file2.txt"]));
+        let cl =
+            CommandLine::new(commands, make_args(&["file1.txt", "file2.txt"]));
         assert!(cl.valid_arguments);
         let cmd = cl.command.as_ref().unwrap();
         assert_eq!(cmd.parameters, vec!["file1.txt", "file2.txt"]);
@@ -102,7 +104,10 @@ mod tests
     {
         let options = vec![CommandOption::new("v", "verbose", false)];
         let commands = vec![Command::with_options("run", options, "Run task")];
-        let cl = CommandLine::new(commands, make_args(&["run", "--verbose", "arg1"]));
+        let cl = CommandLine::new(
+            commands,
+            make_args(&["run", "--verbose", "arg1"]),
+        );
         assert!(cl.valid_arguments);
         let cmd = cl.command.as_ref().unwrap();
         assert_eq!(cmd.name, "run");

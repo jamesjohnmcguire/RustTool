@@ -42,7 +42,7 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
     own line, one-line `if`/`else` blocks expanded. Run rustfmt with a very
     wide `max_width`, so no lines are wrapped yet.
   - [x] 1.6e Join short multi-line expressions that fit on one line.
-  - [ ] 1.6f Wrap lines at 80 columns, with a full `cargo +nightly fmt`.
+  - [x] 1.6f Wrap lines at 80 columns, with a full `cargo +nightly fmt`.
     After this, `cargo +nightly fmt --check` passes.
   - [ ] 1.6g Wrap comments and string literals over 80 columns, which
     rustfmt leaves alone.

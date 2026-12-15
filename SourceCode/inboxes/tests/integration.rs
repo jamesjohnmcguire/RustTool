@@ -6,7 +6,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 fn make_temp_profile() -> PathBuf
 {
     let base = env::temp_dir();
-    let t = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis();
+    let t = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_millis();
     let dir = base.join(format!("rusttool_test_{}", t));
     let _ = fs::create_dir_all(&dir);
     dir
@@ -77,7 +80,8 @@ fn permission_denied_skipped_windows()
     let protected = source_docs.join("protected_dir");
     fs::create_dir_all(&protected).unwrap();
 
-    let username = std::env::var("USERNAME").unwrap_or_else(|_| String::from(""));
+    let username =
+        std::env::var("USERNAME").unwrap_or_else(|_| String::from(""));
 
     // Try to deny full control for the current user on the protected dir. This may require elevated rights.
     let deny_status = Command::new("icacls")
@@ -92,12 +96,18 @@ fn permission_denied_skipped_windows()
         Ok(s) if s.success() => true,
         Ok(s) =>
         {
-            eprintln!("icacls returned non-success: {} - skipping Windows permission test", s);
+            eprintln!(
+                "icacls returned non-success: {} - skipping Windows permission test",
+                s
+            );
             false
         }
         Err(e) =>
         {
-            eprintln!("failed to run icacls ({}), skipping Windows permission test", e);
+            eprintln!(
+                "failed to run icacls ({}), skipping Windows permission test",
+                e
+            );
             false
         }
     };

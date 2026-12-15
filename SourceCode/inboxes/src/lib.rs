@@ -7,7 +7,11 @@ use std::io::ErrorKind;
 use std::path::Path;
 use std::path::PathBuf;
 
-fn process_entry(entry: fs::DirEntry, destination: &Path, ignore_errors: bool) -> Result<()>
+fn process_entry(
+    entry: fs::DirEntry,
+    destination: &Path,
+    ignore_errors: bool,
+) -> Result<()>
 {
     let path = entry.path();
     println!("Checking: {}", path.display());
@@ -20,24 +24,39 @@ fn process_entry(entry: fs::DirEntry, destination: &Path, ignore_errors: bool) -
         {
             if e.kind() == ErrorKind::PermissionDenied
             {
-                eprintln!("  Warning: permission denied accessing {}: {}", path.display(), e);
+                eprintln!(
+                    "  Warning: permission denied accessing {}: {}",
+                    path.display(),
+                    e
+                );
                 if ignore_errors
                 {
                     return Ok(());
                 }
                 else
                 {
-                    return Err(anyhow::anyhow!("Failed to read metadata {:?}: {}", path, e));
+                    return Err(anyhow::anyhow!(
+                        "Failed to read metadata {:?}: {}",
+                        path,
+                        e
+                    ));
                 }
             }
             else
             {
                 if ignore_errors
                 {
-                    eprintln!("  Warning: failed to read metadata {:?}: {}", path, e);
+                    eprintln!(
+                        "  Warning: failed to read metadata {:?}: {}",
+                        path, e
+                    );
                     return Ok(());
                 }
-                return Err(anyhow::anyhow!("Failed to read metadata {:?}: {}", path, e));
+                return Err(anyhow::anyhow!(
+                    "Failed to read metadata {:?}: {}",
+                    path,
+                    e
+                ));
             }
         }
     };
@@ -59,7 +78,10 @@ fn process_entry(entry: fs::DirEntry, destination: &Path, ignore_errors: bool) -
             Some(n) => n,
             None =>
             {
-                eprintln!("  Warning: skipping path without file name: {}", path.display());
+                eprintln!(
+                    "  Warning: skipping path without file name: {}",
+                    path.display()
+                );
                 return Ok(());
             }
         };
@@ -85,44 +107,67 @@ fn process_entry(entry: fs::DirEntry, destination: &Path, ignore_errors: bool) -
             {
                 ErrorKind::AlreadyExists =>
                 {
-                    eprintln!("  Warning: destination exists for {:?}, skipping", path);
+                    eprintln!(
+                        "  Warning: destination exists for {:?}, skipping",
+                        path
+                    );
                     if ignore_errors
                     {
                         return Ok(());
                     }
                     else
                     {
-                        return Err(anyhow::anyhow!("Destination exists: {:?}", path));
+                        return Err(anyhow::anyhow!(
+                            "Destination exists: {:?}",
+                            path
+                        ));
                     }
                 }
                 ErrorKind::PermissionDenied =>
                 {
-                    eprintln!("  Warning: permission denied moving {:?}: {}", path, e);
+                    eprintln!(
+                        "  Warning: permission denied moving {:?}: {}",
+                        path, e
+                    );
                     if ignore_errors
                     {
                         return Ok(());
                     }
                     else
                     {
-                        return Err(anyhow::anyhow!("Permission denied moving: {:?}", path));
+                        return Err(anyhow::anyhow!(
+                            "Permission denied moving: {:?}",
+                            path
+                        ));
                     }
                 }
                 _ =>
                 {
                     // Fall back to fs_extra which can handle cross-volume moves.
-                    match fs_extra::dir::move_dir(&path, &destination, &move_options)
+                    match fs_extra::dir::move_dir(
+                        &path,
+                        &destination,
+                        &move_options,
+                    )
                     {
                         Ok(_) => (),
                         Err(e2) =>
                         {
-                            eprintln!("  Warning: failed to move dir {:?}: {}", path, e2);
+                            eprintln!(
+                                "  Warning: failed to move dir {:?}: {}",
+                                path, e2
+                            );
                             if ignore_errors
                             {
                                 return Ok(());
                             }
                             else
                             {
-                                return Err(anyhow::anyhow!("Failed to move dir {:?}: {}", path, e2));
+                                return Err(anyhow::anyhow!(
+                                    "Failed to move dir {:?}: {}",
+                                    path,
+                                    e2
+                                ));
                             }
                         }
                     }
@@ -137,7 +182,10 @@ fn process_entry(entry: fs::DirEntry, destination: &Path, ignore_errors: bool) -
             Some(n) => n,
             None =>
             {
-                eprintln!("  Warning: skipping file without name: {}", path.display());
+                eprintln!(
+                    "  Warning: skipping file without name: {}",
+                    path.display()
+                );
                 return Ok(());
             }
         };
@@ -162,43 +210,66 @@ fn process_entry(entry: fs::DirEntry, destination: &Path, ignore_errors: bool) -
             {
                 ErrorKind::AlreadyExists =>
                 {
-                    eprintln!("  Warning: destination exists for {:?}, skipping", path);
+                    eprintln!(
+                        "  Warning: destination exists for {:?}, skipping",
+                        path
+                    );
                     if ignore_errors
                     {
                         return Ok(());
                     }
                     else
                     {
-                        return Err(anyhow::anyhow!("Destination exists: {:?}", path));
+                        return Err(anyhow::anyhow!(
+                            "Destination exists: {:?}",
+                            path
+                        ));
                     }
                 }
                 ErrorKind::PermissionDenied =>
                 {
-                    eprintln!("  Warning: permission denied moving {:?}: {}", path, e);
+                    eprintln!(
+                        "  Warning: permission denied moving {:?}: {}",
+                        path, e
+                    );
                     if ignore_errors
                     {
                         return Ok(());
                     }
                     else
                     {
-                        return Err(anyhow::anyhow!("Permission denied moving: {:?}", path));
+                        return Err(anyhow::anyhow!(
+                            "Permission denied moving: {:?}",
+                            path
+                        ));
                     }
                 }
                 _ =>
                 {
-                    match fs_extra::file::move_file(&path, &target, &fs_extra::file::CopyOptions::new())
+                    match fs_extra::file::move_file(
+                        &path,
+                        &target,
+                        &fs_extra::file::CopyOptions::new(),
+                    )
                     {
                         Ok(_) => (),
                         Err(e2) =>
                         {
-                            eprintln!("  Warning: failed to move file {:?}: {}", path, e2);
+                            eprintln!(
+                                "  Warning: failed to move file {:?}: {}",
+                                path, e2
+                            );
                             if ignore_errors
                             {
                                 return Ok(());
                             }
                             else
                             {
-                                return Err(anyhow::anyhow!("Failed to move file {:?}: {}", path, e2));
+                                return Err(anyhow::anyhow!(
+                                    "Failed to move file {:?}: {}",
+                                    path,
+                                    e2
+                                ));
                             }
                         }
                     }
@@ -209,11 +280,19 @@ fn process_entry(entry: fs::DirEntry, destination: &Path, ignore_errors: bool) -
     Ok(())
 }
 
-pub fn process_with_profile(ignore_errors: bool, user_profile: &Path) -> Result<()>
+pub fn process_with_profile(
+    ignore_errors: bool,
+    user_profile: &Path,
+) -> Result<()>
 {
     println!("Processing inboxes...");
 
-    let sources = vec!["/Documents", "/Downloads", "/OneDrive/Documents", "/OneDrive/Pictures"];
+    let sources = vec![
+        "/Documents",
+        "/Downloads",
+        "/OneDrive/Documents",
+        "/OneDrive/Pictures",
+    ];
 
     let destination = user_profile.join("Data").join("Inbox");
     fs::create_dir_all(&destination)?;
@@ -236,12 +315,17 @@ pub fn process_with_profile(ignore_errors: bool, user_profile: &Path) -> Result<
             {
                 if e.kind() == ErrorKind::PermissionDenied
                 {
-                    eprintln!("  Warning: permission denied reading {}: {}", source.display(), e);
+                    eprintln!(
+                        "  Warning: permission denied reading {}: {}",
+                        source.display(),
+                        e
+                    );
                     continue;
                 }
                 else
                 {
-                    return Err(e).context(format!("Failed to read dir {:?}", source));
+                    return Err(e)
+                        .context(format!("Failed to read dir {:?}", source));
                 }
             }
         };
@@ -253,7 +337,11 @@ pub fn process_with_profile(ignore_errors: bool, user_profile: &Path) -> Result<
                 Ok(ent) => ent,
                 Err(e) =>
                 {
-                    eprintln!("  Warning: failed to read entry in {}: {}", source.display(), e);
+                    eprintln!(
+                        "  Warning: failed to read entry in {}: {}",
+                        source.display(),
+                        e
+                    );
                     continue;
                 }
             };
@@ -267,7 +355,11 @@ pub fn process_with_profile(ignore_errors: bool, user_profile: &Path) -> Result<
                 {
                     if ignore_errors
                     {
-                        eprintln!("  Warning: failed to process {}: {}", entry_path.display(), e);
+                        eprintln!(
+                            "  Warning: failed to process {}: {}",
+                            entry_path.display(),
+                            e
+                        );
                         continue;
                     }
                     else
@@ -310,7 +402,10 @@ pub fn inbox(directory: &str) -> bool
 #[cfg(test)]
 fn is_skip_error(e: &std::io::Error) -> bool
 {
-    matches!(e.kind(), ErrorKind::PermissionDenied | ErrorKind::AlreadyExists)
+    matches!(
+        e.kind(),
+        ErrorKind::PermissionDenied | ErrorKind::AlreadyExists
+    )
 }
 
 #[cfg(test)]
@@ -351,7 +446,10 @@ mod tests
         use std::time::{SystemTime, UNIX_EPOCH};
 
         let base = std::env::temp_dir();
-        let t = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis();
+        let t = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_millis();
         let profile = base.join(format!("rusttool_integration_{}", t));
 
         // Call the processing function with the explicit test profile instead of setting env vars.
@@ -380,7 +478,10 @@ mod tests
         use std::time::{SystemTime, UNIX_EPOCH};
 
         let base = std::env::temp_dir();
-        let t = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis();
+        let t = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_millis();
         let profile = base.join(format!("rusttool_integration_{}", t));
         // Call processing against the explicit test profile rather than setting HOME.
 
@@ -393,6 +494,7 @@ mod tests
 
         assert!(process_with_profile(true, &profile).is_ok());
 
-        fs::set_permissions(&protected, fs::Permissions::from_mode(0o755)).unwrap();
+        fs::set_permissions(&protected, fs::Permissions::from_mode(0o755))
+            .unwrap();
     }
 }
