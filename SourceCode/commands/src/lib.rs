@@ -30,10 +30,7 @@ mod tests
     #[test]
     fn named_command_matched()
     {
-        let commands = vec![
-            Command::new("help"),
-            Command::new("process"),
-        ];
+        let commands = vec![Command::new("help"), Command::new("process")];
         let cl = CommandLine::new(commands, make_args(&["process"]));
         assert!(cl.valid_arguments);
         assert_eq!(cl.command.as_ref().unwrap().name, "process");
