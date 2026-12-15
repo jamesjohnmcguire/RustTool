@@ -1,0 +1,152 @@
+# RustTool Tasks
+
+Work is done in small, focused iterations. Each iteration covers one aspect
+and becomes one commit. Fixes that touch several layers are split into
+separate iterations.
+
+Status: `[ ]` to do, `[x]` done, `[-]` dropped.
+
+## Phase 1 - Infrastructure
+
+- [ ] **1.1 Fix build.cmd**
+  - Change to `SourceCode` (where `Cargo.toml` lives), not the repo root.
+  - Remove the stale `msbuild.exe` message.
+  - Only run `cargo clean` when `clean` is passed. Stop running it on
+    every build.
+- [ ] **1.2 Add build.sh**
+  - Mirror build.cmd for Git Bash and Unix.
+  - Note: in Git Bash, `/usr/bin/link` shadows the MSVC `link.exe`, so
+    `cargo test` fails to link there. Builds that link must be run from
+    PowerShell, cmd or a VS Developer prompt on Windows.
+- [ ] **1.3 Clean up Cargo manifests**
+  - Remove unused `rand` from `inboxes` and `rusttool`.
+  - Remove the commented-out `hello-rust` block in the workspace
+    `Cargo.toml`.
+- [ ] **1.4 Rewrite README.md**
+  - Replace the ApiTest / PHPUnit text with a description of RustTool,
+    build steps and usage.
+- [ ] **1.5 Add rustfmt.toml**
+  - Keep the Allman brace style (`brace_style`, `control_brace_style` =
+    `AlwaysNextLine`). These settings need nightly rustfmt.
+  - Match `max_width` to `.editorconfig` (80).
+- [ ] **1.6 Apply formatting**
+  - Run the formatter once over all crates, as its own commit, so later
+    diffs only show real changes.
+- [ ] **1.7 Fix default clippy warnings**
+  - Fix warnings from plain `cargo clippy --all-targets`.
+- [ ] **1.8 Decide on stricter clippy lints**
+  - Choose which `clippy::pedantic` lints to adopt, and set them in
+    `[workspace.lints]` so every crate shares them.
+- [ ] **1.9 Remove placeholder and duplicate code**
+  - Remove the `it_works` test, the `inbox()` stub and its test, and the
+    test-only `is_skip_error`.
+  - Remove the unit tests in `inboxes/src/lib.rs` that duplicate
+    `tests/integration.rs`.
+- [ ] **1.10 Use tempfile in tests**
+  - Unique temp folders that are deleted afterwards. Fixes folder-name
+    collisions when tests run in parallel, and the leftover
+    `rusttool_*` folders in `%TEMP%`.
+- [ ] **1.11 Optional: GitHub Actions CI**
+  - Build, test, clippy and format check on Windows and Linux.
+
+## Phase 2 - Safety
+
+- [ ] **2.1 Require an explicit command**
+  - Running `rusttool` with no arguments currently processes the inboxes.
+    With no command, print usage and exit.
+- [ ] **2.2 Fix the exit code on failure**
+  - `error_exit` only exits in strict mode, so failures exit with 0.
+- [ ] **2.3 Add --dry-run**
+  - Print what would be moved, without moving anything.
+- [ ] **2.4 Skip hidden and system files**
+  - For example `desktop.ini`.
+- [ ] **2.5 Add an exclude list**
+  - For folders programs need, such as `WindowsPowerShell`, `PowerShell`,
+    `Visual Studio 2022`, `Outlook Files`, `Custom Office Templates` and
+    `My Games`.
+- [ ] **2.6 Handle OneDrive cloud-only files**
+  - Skip them, or make the behaviour a choice.
+- [ ] **2.7 Fix mixed path separators**
+  - Build the source paths with `.join()` per part. Stops paths like
+    `C:\Users\Name\OneDrive/Documents`.
+
+## Phase 3 - Error handling in inboxes
+
+- [ ] **3.1 Split process_entry into smaller functions**
+  - Remove the duplicated folder and file branches. No change in
+    behaviour.
+- [ ] **3.2 Decide ignore_errors in one place**
+  - `process_entry` always returns an error with context. The loop decides
+    whether to warn and continue, or stop.
+- [ ] **3.3 Apply strict mode consistently**
+  - Unreadable source folders and folder entries currently continue even
+    in strict mode.
+- [ ] **3.4 Fix error messages**
+  - In strict mode, stop saying "skipping" when the run actually stops.
+  - Show the target path in "Destination exists".
+  - Keep the original error text.
+  - Print paths with `display()` instead of `{:?}`.
+- [ ] **3.5 Decide what strict means**
+  - Option: always continue, print a summary, exit non-zero if anything
+    failed.
+
+## Phase 4 - Safe moves
+
+- [ ] **4.1 Use try_exists**
+  - `exists()` hides permission errors.
+- [ ] **4.2 Only fall back to copying for different-drive errors**
+  - Match `ErrorKind::CrossesDevices` instead of every other error.
+- [ ] **4.3 Close the gap between checking and moving**
+  - `rename` silently overwrites an existing file. Use a move that refuses
+    to overwrite.
+- [ ] **4.4 Handle a failed folder copy**
+  - A partly copied folder blocks later runs.
+- [ ] **4.5 Configurable conflict handling**
+  - Skip, rename, merge or overwrite.
+
+## Phase 5 - Argument parser
+
+- [ ] **5.1 Error on a missing option value**
+  - For example `--output` at the end of the line.
+- [ ] **5.2 Don't take an option as a value**
+  - For example `--output --strict`.
+- [ ] **5.3 Support `--option=value`**
+- [ ] **5.4 Support `--` as end of options**
+- [ ] **5.5 Return a Result with error details**
+  - Replace the `valid_arguments` true/false.
+- [ ] **5.6 Replace does_option_exist(short, long)**
+  - Use a single `has_option(long_name)`.
+- [ ] **5.7 Add help and usage output**
+  - Use `Command.description`.
+- [ ] **5.8 Check definitions**
+  - Detect duplicate command and option names, and repeated options.
+- [ ] **5.9 Optional: combined short options**
+  - For example `-sv`.
+- [ ] **5.10 Make struct fields private**
+  - Add getters where needed.
+
+## Phase 6 - Tests
+
+- [ ] **6.1 Test successful file and folder moves**
+- [ ] **6.2 Test strict mode**
+- [ ] **6.3 Make the permission tests check outcomes**
+  - Check that the protected folder stayed in place, not just that the
+    run returned `Ok`.
+- [ ] **6.4 Add parser edge-case tests**
+  - One test per item in Phase 5.
+
+## Phase 7 - Later
+
+- [ ] **7.1 Switch output to log and env_logger**
+- [ ] **7.2 Write a report of skipped items**
+  - For example `--report <path>`.
+- [ ] **7.3 Move settings into a config file**
+  - Source folders, destination and exclusions.
+- [ ] **7.4 Optional: replace the parser with clap**
+
+## Open Questions
+
+- 1.5: Is using nightly rustfmt OK for formatting? (Building stays on
+  stable.)
+- 1.8: How strict should the clippy lints be?
+- 1.11: Do you want CI at all?
