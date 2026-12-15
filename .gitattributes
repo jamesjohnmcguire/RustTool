@@ -1,5 +1,9 @@
-* text=auto
+# Use LF for all text files, in the repository and in the working tree,
+# regardless of each machine's core.autocrlf setting.
+* text=auto eol=lf
 
-*.rs text eol=lf diff=rust
-*.toml text
-Cargo.lock text
+# Batch files use CRLF, as cmd.exe can misread labels with LF only.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.rs diff=rust

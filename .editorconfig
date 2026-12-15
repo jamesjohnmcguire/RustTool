@@ -11,3 +11,6 @@ trim_trailing_whitespace = true
 
 [*.{cmd,sh}]
 indent_style = tab
+
+[*.{bat,cmd}]
+end_of_line = crlf

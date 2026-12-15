@@ -49,6 +49,10 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
 - [ ] **1.11 Optional: GitHub Actions CI**
   - Build, test, clippy and format check on Windows and Linux.
 
+- [x] **1.12 Normalize line endings**
+  - `.gitattributes` forces LF for all text files, overriding each
+    machine's `core.autocrlf`. Batch files use CRLF.
+
 ## Phase 2 - Safety
 
 - [ ] **2.1 Require an explicit command**
