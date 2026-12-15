@@ -25,7 +25,7 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
 - [x] **1.4 Rewrite README.md**
   - Replace the ApiTest / PHPUnit text with a description of RustTool,
     build steps and usage.
-- [ ] **1.5 Add rustfmt.toml**
+- [x] **1.5 Add rustfmt.toml**
   - Keep the Allman brace style (`brace_style`, `control_brace_style` =
     `AlwaysNextLine`). These settings need nightly rustfmt.
   - Match `max_width` to `.editorconfig` (80).

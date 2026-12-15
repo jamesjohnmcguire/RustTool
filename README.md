@@ -1,10 +1,17 @@
 # RustTool
-A command line tool for gathering files from common inbox folders into one
-place.
+A general purpose command line tool, with a growing set of commands.
 
 If you like this, :star: star this project!
 
 ## Getting Started
+
+### Commands
+
+| Command | Description |
+| --- | --- |
+| `process` | Gather files from common inbox folders into one place |
+
+### process
 
 The `process` command moves the contents of these folders in the user's
 profile:
