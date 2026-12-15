@@ -52,7 +52,7 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
   - [x] 1.7a `collapsible_if` in `command_line.rs`. Move calls into named
     variables between the nested `if`s, instead of merging the conditions.
   - [x] 1.7b `needless_borrow` in `inboxes/src/lib.rs`.
-  - [ ] 1.7c `bool_assert_comparison` in an `inboxes` test.
+  - [x] 1.7c `bool_assert_comparison` in an `inboxes` test.
   - [ ] 1.7d `unnecessary_map_or` in `main.rs`.
   - Deferred: putting all assignments ahead of one combined `if` (needs
     `Option` combinators where values depend on each other).
@@ -74,6 +74,10 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
 - [x] **1.12 Normalize line endings**
   - `.gitattributes` forces LF for all text files, overriding each
     machine's `core.autocrlf`. Batch files use CRLF.
+- [ ] **1.13 Separate test sections with blank lines**
+  - One blank line between the arrange, act and assert sections of each
+    test. Best done after 1.9 and 1.10, which remove or rewrite several
+    tests.
 
 ## Phase 2 - Safety
 

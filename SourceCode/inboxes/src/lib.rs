@@ -427,7 +427,7 @@ mod tests
     fn it_works_again()
     {
         let check = inbox("test_inbox");
-        assert_eq!(check, true);
+        assert!(check);
     }
 
     #[test]
