@@ -7,6 +7,49 @@ use std::io::ErrorKind;
 use std::path::Path;
 use std::path::PathBuf;
 
+/// Names of items that belong to programs, or need their own handling, and
+/// so should not be moved. Matched ignoring case.
+///
+/// Temporary: to be read from a config file later.
+const EXCLUDED_NAMES: [&str; 7] = [
+    "BiglyBT Downloads",
+    "Custom Office Templates",
+    "Default Project",
+    "desktop.ini",
+    "IISExpress",
+    "My Web Sites",
+    "Outlook Files",
+];
+
+/// Name prefixes of items that should not be moved. Matched ignoring case.
+const EXCLUDED_NAME_PREFIXES: [&str; 1] = ["Visual Studio"];
+
+/// Returns true if the item's name is on the exclude list, or starts with
+/// one of the excluded prefixes.
+fn is_excluded_name(path: &Path) -> bool
+{
+    let file_name = path.file_name();
+    let name = match file_name
+    {
+        Some(name) => name.to_string_lossy(),
+        None => return false,
+    };
+
+    let is_listed = EXCLUDED_NAMES
+        .iter()
+        .any(|excluded_name| name.eq_ignore_ascii_case(excluded_name));
+    if is_listed
+    {
+        return true;
+    }
+
+    let lower_case_name = name.to_lowercase();
+    EXCLUDED_NAME_PREFIXES.iter().any(|prefix| {
+        let lower_case_prefix = prefix.to_lowercase();
+        lower_case_name.starts_with(&lower_case_prefix)
+    })
+}
+
 /// Returns true for items that belong to the system or to programs, rather
 /// than to the user, and so should not be moved.
 ///
@@ -146,6 +189,13 @@ fn process_entry(
     if is_hidden && !is_thumbnail_cache
     {
         println!("  Skipping hidden or system item: {}", path.display());
+        return Ok(());
+    }
+
+    let is_excluded = is_excluded_name(&path);
+    if is_excluded
+    {
+        println!("  Skipping excluded item: {}", path.display());
         return Ok(());
     }
 

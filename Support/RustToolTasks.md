@@ -95,7 +95,7 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
     as Windows rebuilds them.
   - [ ] 2.4b Tests.
 - [ ] **2.5 Add an exclude list** (priority)
-  - [ ] 2.5a List in the code, matched ignoring case. Defaults, taken from
+  - [x] 2.5a List in the code, matched ignoring case. Defaults, taken from
     the temporary `Data\Inbox\InboxesExclude` folder:
     `BiglyBT Downloads`, `Custom Office Templates`, `Default Project`,
     `IISExpress`, `My Web Sites`, `Outlook Files`, and any name starting
