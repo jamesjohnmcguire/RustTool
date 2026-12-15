@@ -8,7 +8,7 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
 
 ## Phase 1 - Infrastructure
 
-- [ ] **1.1 Fix build.cmd**
+- [x] **1.1 Fix build.cmd**
   - Change to `SourceCode` (where `Cargo.toml` lives), not the repo root.
   - Remove the stale `msbuild.exe` message.
   - Only run `cargo clean` when `clean` is passed. Stop running it on

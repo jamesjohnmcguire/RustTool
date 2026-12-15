@@ -1,15 +1,16 @@
 @ECHO OFF
-@ECHO You will need to have msbuild.exe on your path.
+REM Usage:
+REM   build.cmd         Build the workspace
+REM   build.cmd clean   Remove build output only
 
-CD %~dp0
-CD ..
+PUSHD "%~dp0..\SourceCode"
 
-cargo clean
-cargo build
+IF /I "%~1"=="clean" (
+    cargo clean
+) ELSE (
+    cargo build
+)
 
-:end
-IF /I "%1"=="clean" GOTO clean
-GOTO :EOF
-
-:clean
-cargo clean
+SET RESULT=%ERRORLEVEL%
+POPD
+EXIT /B %RESULT%
