@@ -250,8 +250,8 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn integration_permission_denied_unix() {
-        use std::time::{SystemTime, UNIX_EPOCH};
         use std::os::unix::fs::PermissionsExt;
+        use std::time::{SystemTime, UNIX_EPOCH};
 
         let base = std::env::temp_dir();
         let t = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis();

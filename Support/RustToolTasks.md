@@ -35,8 +35,9 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
   - [x] 1.6a Write empty match arms as `=> ()`. Avoids rustfmt putting
     `{}` on its own line.
   - [x] 1.6b Put struct literal braces on the same line (`Self {`).
-    rustfmt has no setting for this.
-  - [ ] 1.6c Sort `use` statements.
+    rustfmt has no setting for this. Accepted for now, may revisit later
+    (alternative: `#[rustfmt::skip]` on constructors).
+  - [x] 1.6c Sort `use` statements.
   - [ ] 1.6d Brace and block layout in `inboxes`. Opening braces on their
     own line, one-line `if`/`else` blocks expanded. Run rustfmt with a very
     wide `max_width`, so no lines are wrapped yet.
