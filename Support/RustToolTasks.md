@@ -88,12 +88,24 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
   - `error_exit` only exits in strict mode, so failures exit with 0.
 - [ ] **2.3 Add --dry-run**
   - Print what would be moved, without moving anything.
-- [ ] **2.4 Skip hidden and system files**
-  - For example `desktop.ini`.
-- [ ] **2.5 Add an exclude list**
-  - For folders programs need, such as `WindowsPowerShell`, `PowerShell`,
-    `Visual Studio 2022`, `Outlook Files`, `Custom Office Templates` and
-    `My Games`.
+- [ ] **2.4 Skip hidden and system files** (priority, in progress)
+  - [x] 2.4a Skip items with the Hidden or System attribute (Windows), and
+    names starting with `.` (all platforms). Covers `desktop.ini`.
+    Exception: thumbnail caches (`Thumbs.db`, `ehthumbs.db`) are moved,
+    as Windows rebuilds them.
+  - [ ] 2.4b Tests.
+- [ ] **2.5 Add an exclude list** (priority)
+  - [ ] 2.5a List in the code, matched ignoring case. Defaults, taken from
+    the temporary `Data\Inbox\InboxesExclude` folder:
+    `BiglyBT Downloads`, `Custom Office Templates`, `Default Project`,
+    `IISExpress`, `My Web Sites`, `Outlook Files`, and any name starting
+    with `Visual Studio`.
+  - Also `desktop.ini` by name, as a backup to 2.4a for copies that have
+    lost their attributes.
+  - [ ] 2.5b Tests.
+  - Not excluded: `Main` (a one-off, should be moved).
+  - Unconfirmed candidates: `WindowsPowerShell`, `PowerShell`,
+    `My Games`, `Zoom`.
 - [ ] **2.6 Handle OneDrive cloud-only files**
   - Skip them, or make the behaviour a choice.
 - [ ] **2.7 Fix mixed path separators**
@@ -171,12 +183,17 @@ Status: `[ ]` to do, `[x]` done, `[-]` dropped.
 - [ ] **7.2 Write a report of skipped items**
   - For example `--report <path>`.
 - [ ] **7.3 Move settings into a config file**
-  - Source folders, destination and exclusions.
+  - Source folders, destination and the exclude list (2.5). Then the
+    temporary `InboxesExclude` folder can go.
 - [ ] **7.4 Optional: replace the parser with clap**
+- [ ] **7.5 Revisit Visual Studio exclusions**
+  - For now every `Visual Studio*` folder is excluded. Solutions and
+    folders are kept in a separate structure, so these may not be needed
+    at all.
+- [ ] **7.6 Handle BiglyBT Downloads**
+  - Excluded for now. Needs its own process.
 
 ## Open Questions
 
-- 1.5: Is using nightly rustfmt OK for formatting? (Building stays on
-  stable.)
 - 1.8: How strict should the clippy lints be?
 - 1.11: Do you want CI at all?

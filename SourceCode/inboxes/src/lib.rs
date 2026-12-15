@@ -7,6 +7,80 @@ use std::io::ErrorKind;
 use std::path::Path;
 use std::path::PathBuf;
 
+/// Returns true for items that belong to the system or to programs, rather
+/// than to the user, and so should not be moved.
+///
+/// On all platforms, this is any name starting with a dot. On Windows, it
+/// also includes anything with the Hidden or System attribute, such as
+/// desktop.ini.
+fn is_hidden_or_system(path: &Path, metadata: &fs::Metadata) -> bool
+{
+    let is_dot_name = is_dot_name(path);
+    if is_dot_name
+    {
+        return true;
+    }
+
+    has_hidden_or_system_attributes(metadata)
+}
+
+fn is_dot_name(path: &Path) -> bool
+{
+    let file_name = path.file_name();
+    match file_name
+    {
+        Some(name) =>
+        {
+            let name = name.to_string_lossy();
+            name.starts_with('.')
+        }
+        None => false,
+    }
+}
+
+/// Returns true for Windows thumbnail cache files. These are hidden system
+/// files, but only caches that Windows rebuilds as needed, so they are
+/// moved like any other file.
+fn is_thumbnail_cache_file(path: &Path) -> bool
+{
+    const THUMBNAIL_CACHE_FILES: [&str; 2] = ["Thumbs.db", "ehthumbs.db"];
+
+    let file_name = path.file_name();
+    match file_name
+    {
+        Some(name) =>
+        {
+            let name = name.to_string_lossy();
+            THUMBNAIL_CACHE_FILES
+                .iter()
+                .any(|cache_name| name.eq_ignore_ascii_case(cache_name))
+        }
+        None => false,
+    }
+}
+
+#[cfg(windows)]
+fn has_hidden_or_system_attributes(metadata: &fs::Metadata) -> bool
+{
+    use std::os::windows::fs::MetadataExt;
+
+    const FILE_ATTRIBUTE_HIDDEN: u32 = 0x2;
+    const FILE_ATTRIBUTE_SYSTEM: u32 = 0x4;
+
+    let attributes = metadata.file_attributes();
+    let is_hidden = attributes & FILE_ATTRIBUTE_HIDDEN != 0;
+    let is_system = attributes & FILE_ATTRIBUTE_SYSTEM != 0;
+
+    is_hidden || is_system
+}
+
+#[cfg(not(windows))]
+fn has_hidden_or_system_attributes(_metadata: &fs::Metadata) -> bool
+{
+    // Other platforms have no such attributes; dot names cover hidden items.
+    false
+}
+
 fn process_entry(
     entry: fs::DirEntry,
     destination: &Path,
@@ -64,6 +138,14 @@ fn process_entry(
     if metadata.file_type().is_symlink()
     {
         eprintln!("  Warning: skipping symlink/junction: {}", path.display());
+        return Ok(());
+    }
+
+    let is_hidden = is_hidden_or_system(&path, &metadata);
+    let is_thumbnail_cache = is_thumbnail_cache_file(&path);
+    if is_hidden && !is_thumbnail_cache
+    {
+        println!("  Skipping hidden or system item: {}", path.display());
         return Ok(());
     }
 
