@@ -4,7 +4,7 @@
     // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
-        
+
         {
             "name": "Debug unit tests in library 'commands'",
             "type": "lldb",
@@ -41,7 +41,17 @@
                     "--package=rusttool"
                 ]
             },
-            "args": []
+            "args": ["process"]
+        },
+        {
+            "name": "Debug rusttool (MSVC)",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "preLaunchTask": "build rusttool",
+            "program": "${workspaceFolder}/SourceCode/target/debug/rusttool.exe",
+            "args": ["process"],
+            "cwd": "${workspaceFolder}/SourceCode",
+            "console": "integratedTerminal"
         },
         {
             "name": "Debug unit tests in executable 'rusttool'",

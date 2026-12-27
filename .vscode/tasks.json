@@ -1,0 +1,12 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build rusttool",
+            "type": "shell",
+            "command": "cargo build --bin=rusttool --package=rusttool",
+            "options": { "cwd": "${workspaceFolder}/SourceCode" },
+            "problemMatcher": ["$rustc"]
+        }
+    ]
+}
