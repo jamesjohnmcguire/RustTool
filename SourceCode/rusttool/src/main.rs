@@ -1,5 +1,6 @@
 use commands::{Command, CommandLine, CommandOption};
 
+/// Parses the command line and runs the requested command.
 fn main()
 {
     let strict_option = CommandOption::new("s", "strict", false);
@@ -37,6 +38,25 @@ fn main()
     }
 }
 
+fn error_exit(message: &str, strict: bool)
+{
+    eprintln!("{}", message);
+    if strict
+    {
+        std::process::exit(1);
+    }
+}
+
+fn print_usage()
+{
+    eprintln!("Usage: rusttool <command> [options]");
+    eprintln!();
+    eprintln!("Commands:");
+    eprintln!("  process          Process inboxes");
+    eprintln!("    -s, --strict   Stop at the first error");
+    eprintln!("    -d, --dry-run  Show what would be moved, without moving");
+}
+
 fn process_inboxes(command: &Command)
 {
     let strict = command.does_option_exist("s", "strict");
@@ -51,24 +71,5 @@ fn process_inboxes(command: &Command)
         {
             error_exit(&format!("Processing failed: {}", e), strict);
         }
-    }
-}
-
-fn print_usage()
-{
-    eprintln!("Usage: rusttool <command> [options]");
-    eprintln!();
-    eprintln!("Commands:");
-    eprintln!("  process          Process inboxes");
-    eprintln!("    -s, --strict   Stop at the first error");
-    eprintln!("    -d, --dry-run  Show what would be moved, without moving");
-}
-
-fn error_exit(message: &str, strict: bool)
-{
-    eprintln!("{}", message);
-    if strict
-    {
-        std::process::exit(1);
     }
 }

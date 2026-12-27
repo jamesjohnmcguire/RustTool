@@ -24,6 +24,169 @@ const EXCLUDED_NAMES: [&str; 7] = [
 /// Name prefixes of items that should not be moved. Matched ignoring case.
 const EXCLUDED_NAME_PREFIXES: [&str; 1] = ["Visual Studio"];
 
+pub fn inbox(directory: &str) -> bool
+{
+    println!("Processing inbox in directory: {}", directory);
+
+    true
+}
+
+pub fn process(ignore_errors: bool, dry_run: bool) -> Result<()>
+{
+    let key = if cfg!(windows)
+    {
+        "USERPROFILE"
+    }
+    else if cfg!(unix)
+    {
+        "HOME"
+    }
+    else
+    {
+        anyhow::bail!("This OS is not supported yet");
+    };
+    let user_profile = PathBuf::from(env::var(key)?);
+    process_with_profile(ignore_errors, dry_run, &user_profile)
+}
+
+pub fn process_with_profile(
+    ignore_errors: bool,
+    dry_run: bool,
+    user_profile: &Path,
+) -> Result<()>
+{
+    println!("Processing inboxes...");
+    if dry_run
+    {
+        println!("Dry run: nothing will be moved.");
+    }
+
+    let sources = vec![
+        "/Documents",
+        "/Downloads",
+        "/OneDrive/Documents",
+        "/OneDrive/Pictures",
+    ];
+
+    let destination = user_profile.join("Data").join("Inbox");
+    if !dry_run
+    {
+        fs::create_dir_all(&destination)?;
+    }
+
+    for base_source in &sources
+    {
+        let source = user_profile.join(base_source.trim_start_matches('/'));
+        println!("Processing: {}", source.display());
+
+        if !source.exists()
+        {
+            println!("  Skipping: not found");
+            continue;
+        }
+
+        let paths = match fs::read_dir(&source)
+        {
+            Ok(iter) => iter,
+            Err(e) =>
+            {
+                if e.kind() == ErrorKind::PermissionDenied
+                {
+                    eprintln!(
+                        "  Warning: permission denied reading {}: {}",
+                        source.display(),
+                        e
+                    );
+                    continue;
+                }
+                else
+                {
+                    return Err(e)
+                        .context(format!("Failed to read dir {:?}", source));
+                }
+            }
+        };
+
+        for entry in paths
+        {
+            let entry = match entry
+            {
+                Ok(ent) => ent,
+                Err(e) =>
+                {
+                    eprintln!(
+                        "  Warning: failed to read entry in {}: {}",
+                        source.display(),
+                        e
+                    );
+                    continue;
+                }
+            };
+
+            let entry_path = entry.path();
+
+            match process_entry(entry, &destination, ignore_errors, dry_run)
+            {
+                Ok(_) => (),
+                Err(e) =>
+                {
+                    if ignore_errors
+                    {
+                        eprintln!(
+                            "  Warning: failed to process {}: {}",
+                            entry_path.display(),
+                            e
+                        );
+                        continue;
+                    }
+                    else
+                    {
+                        return Err(e);
+                    }
+                }
+            }
+        }
+    }
+
+    Ok(())
+}
+
+#[cfg(windows)]
+fn has_hidden_or_system_attributes(metadata: &fs::Metadata) -> bool
+{
+    use std::os::windows::fs::MetadataExt;
+
+    const FILE_ATTRIBUTE_HIDDEN: u32 = 0x2;
+    const FILE_ATTRIBUTE_SYSTEM: u32 = 0x4;
+
+    let attributes = metadata.file_attributes();
+    let is_hidden = attributes & FILE_ATTRIBUTE_HIDDEN != 0;
+    let is_system = attributes & FILE_ATTRIBUTE_SYSTEM != 0;
+
+    is_hidden || is_system
+}
+
+#[cfg(not(windows))]
+fn has_hidden_or_system_attributes(_metadata: &fs::Metadata) -> bool
+{
+    // Other platforms have no such attributes; dot names cover hidden items.
+    false
+}
+
+fn is_dot_name(path: &Path) -> bool
+{
+    let file_name = path.file_name();
+    match file_name
+    {
+        Some(name) =>
+        {
+            let name = name.to_string_lossy();
+            name.starts_with('.')
+        }
+        None => false,
+    }
+}
+
 /// Returns true if the item's name is on the exclude list, or starts with
 /// one of the excluded prefixes.
 fn is_excluded_name(path: &Path) -> bool
@@ -67,20 +230,6 @@ fn is_hidden_or_system(path: &Path, metadata: &fs::Metadata) -> bool
     has_hidden_or_system_attributes(metadata)
 }
 
-fn is_dot_name(path: &Path) -> bool
-{
-    let file_name = path.file_name();
-    match file_name
-    {
-        Some(name) =>
-        {
-            let name = name.to_string_lossy();
-            name.starts_with('.')
-        }
-        None => false,
-    }
-}
-
 /// Returns true for Windows thumbnail cache files. These are hidden system
 /// files, but only caches that Windows rebuilds as needed, so they are
 /// moved like any other file.
@@ -99,49 +248,6 @@ fn is_thumbnail_cache_file(path: &Path) -> bool
                 .any(|cache_name| name.eq_ignore_ascii_case(cache_name))
         }
         None => false,
-    }
-}
-
-#[cfg(windows)]
-fn has_hidden_or_system_attributes(metadata: &fs::Metadata) -> bool
-{
-    use std::os::windows::fs::MetadataExt;
-
-    const FILE_ATTRIBUTE_HIDDEN: u32 = 0x2;
-    const FILE_ATTRIBUTE_SYSTEM: u32 = 0x4;
-
-    let attributes = metadata.file_attributes();
-    let is_hidden = attributes & FILE_ATTRIBUTE_HIDDEN != 0;
-    let is_system = attributes & FILE_ATTRIBUTE_SYSTEM != 0;
-
-    is_hidden || is_system
-}
-
-#[cfg(not(windows))]
-fn has_hidden_or_system_attributes(_metadata: &fs::Metadata) -> bool
-{
-    // Other platforms have no such attributes; dot names cover hidden items.
-    false
-}
-
-/// Reports what would happen to an item, without moving it.
-fn report_dry_run(path: &Path, destination: &Path)
-{
-    let file_name = match path.file_name()
-    {
-        Some(name) => name,
-        None => return,
-    };
-
-    let target = destination.join(file_name);
-    let target_exists = target.exists();
-    if target_exists
-    {
-        println!("  Would skip, destination exists: {}", path.display());
-    }
-    else
-    {
-        println!("  Would move: {}", path.display());
     }
 }
 
@@ -442,131 +548,25 @@ fn process_entry(
     Ok(())
 }
 
-pub fn process_with_profile(
-    ignore_errors: bool,
-    dry_run: bool,
-    user_profile: &Path,
-) -> Result<()>
+/// Reports what would happen to an item, without moving it.
+fn report_dry_run(path: &Path, destination: &Path)
 {
-    println!("Processing inboxes...");
-    if dry_run
+    let file_name = match path.file_name()
     {
-        println!("Dry run: nothing will be moved.");
-    }
+        Some(name) => name,
+        None => return,
+    };
 
-    let sources = vec![
-        "/Documents",
-        "/Downloads",
-        "/OneDrive/Documents",
-        "/OneDrive/Pictures",
-    ];
-
-    let destination = user_profile.join("Data").join("Inbox");
-    if !dry_run
+    let target = destination.join(file_name);
+    let target_exists = target.exists();
+    if target_exists
     {
-        fs::create_dir_all(&destination)?;
-    }
-
-    for base_source in &sources
-    {
-        let source = user_profile.join(base_source.trim_start_matches('/'));
-        println!("Processing: {}", source.display());
-
-        if !source.exists()
-        {
-            println!("  Skipping: not found");
-            continue;
-        }
-
-        let paths = match fs::read_dir(&source)
-        {
-            Ok(iter) => iter,
-            Err(e) =>
-            {
-                if e.kind() == ErrorKind::PermissionDenied
-                {
-                    eprintln!(
-                        "  Warning: permission denied reading {}: {}",
-                        source.display(),
-                        e
-                    );
-                    continue;
-                }
-                else
-                {
-                    return Err(e)
-                        .context(format!("Failed to read dir {:?}", source));
-                }
-            }
-        };
-
-        for entry in paths
-        {
-            let entry = match entry
-            {
-                Ok(ent) => ent,
-                Err(e) =>
-                {
-                    eprintln!(
-                        "  Warning: failed to read entry in {}: {}",
-                        source.display(),
-                        e
-                    );
-                    continue;
-                }
-            };
-
-            let entry_path = entry.path();
-
-            match process_entry(entry, &destination, ignore_errors, dry_run)
-            {
-                Ok(_) => (),
-                Err(e) =>
-                {
-                    if ignore_errors
-                    {
-                        eprintln!(
-                            "  Warning: failed to process {}: {}",
-                            entry_path.display(),
-                            e
-                        );
-                        continue;
-                    }
-                    else
-                    {
-                        return Err(e);
-                    }
-                }
-            }
-        }
-    }
-
-    Ok(())
-}
-
-pub fn process(ignore_errors: bool, dry_run: bool) -> Result<()>
-{
-    let key = if cfg!(windows)
-    {
-        "USERPROFILE"
-    }
-    else if cfg!(unix)
-    {
-        "HOME"
+        println!("  Would skip, destination exists: {}", path.display());
     }
     else
     {
-        anyhow::bail!("This OS is not supported yet");
-    };
-    let user_profile = PathBuf::from(env::var(key)?);
-    process_with_profile(ignore_errors, dry_run, &user_profile)
-}
-
-pub fn inbox(directory: &str) -> bool
-{
-    println!("Processing inbox in directory: {}", directory);
-
-    true
+        println!("  Would move: {}", path.display());
+    }
 }
 
 #[cfg(test)]
