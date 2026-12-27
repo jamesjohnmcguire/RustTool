@@ -3,13 +3,9 @@ use commands::{Command, CommandLine, CommandOption};
 /// Parses the command line and runs the requested command.
 fn main()
 {
-    let strict_option = CommandOption::new("s", "strict", false);
-    let dry_run_option = CommandOption::new("d", "dry-run", false);
-    let options = vec![strict_option, dry_run_option];
-    let process_command =
-        Command::with_options("process", options, "Process inboxes");
-    let commands = vec![process_command];
+    let commands = get_commands();
     let arguments = std::env::args().collect::<Vec<String>>();
+
     let command_line = CommandLine::new(commands, arguments);
 
     if !command_line.valid_arguments
@@ -36,6 +32,16 @@ fn main()
             std::process::exit(1);
         }
     }
+}
+
+fn get_commands() -> Vec<Command>
+{
+    let strict_option = CommandOption::new("s", "strict", false);
+    let dry_run_option = CommandOption::new("d", "dry-run", false);
+    let options = vec![strict_option, dry_run_option];
+    let process_command =
+        Command::with_options("process", options, "Process inboxes");
+    vec![process_command]
 }
 
 fn error_exit(message: &str, strict: bool)
