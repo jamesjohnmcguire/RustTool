@@ -2,7 +2,7 @@ use anyhow::Context;
 use anyhow::Result;
 use fs_extra::dir::CopyOptions;
 use std::env;
-use std::fs;
+use std::fs::{self, ReadDir};
 use std::io::ErrorKind;
 use std::path::Path;
 use std::path::PathBuf;
@@ -45,6 +45,7 @@ pub fn process(ignore_errors: bool, dry_run: bool) -> Result<()>
     {
         anyhow::bail!("This OS is not supported yet");
     };
+
     let user_profile = PathBuf::from(env::var(key)?);
     process_with_profile(ignore_errors, dry_run, &user_profile)
 }
@@ -56,12 +57,14 @@ pub fn process_with_profile(
 ) -> Result<()>
 {
     println!("Processing inboxes...");
+
     if dry_run
     {
         println!("Dry run: nothing will be moved.");
     }
 
-    let sources = vec![
+    let sources = vec!
+    [
         "/Documents",
         "/Downloads",
         "/OneDrive/Documents",
@@ -69,6 +72,7 @@ pub fn process_with_profile(
     ];
 
     let destination = user_profile.join("Data").join("Inbox");
+
     if !dry_run
     {
         fs::create_dir_all(&destination)?;
@@ -85,18 +89,18 @@ pub fn process_with_profile(
             continue;
         }
 
-        let paths = match fs::read_dir(&source)
+        let raw_paths = fs::read_dir(&source);
+
+        let paths = match raw_paths
         {
             Ok(iter) => iter,
             Err(e) =>
             {
                 if e.kind() == ErrorKind::PermissionDenied
                 {
-                    eprintln!(
-                        "  Warning: permission denied reading {}: {}",
-                        source.display(),
-                        e
-                    );
+                    let message = format!(
+                        "permission denied reading {}", source.display());
+                    display_warning(&message, &e);
                     continue;
                 }
                 else
@@ -114,11 +118,9 @@ pub fn process_with_profile(
                 Ok(ent) => ent,
                 Err(e) =>
                 {
-                    eprintln!(
-                        "  Warning: failed to read entry in {}: {}",
-                        source.display(),
-                        e
-                    );
+                    let message = format!(
+                        "failed to read entry in {}", source.display());
+                    display_warning(&message, &e);
                     continue;
                 }
             };
@@ -132,11 +134,9 @@ pub fn process_with_profile(
                 {
                     if ignore_errors
                     {
-                        eprintln!(
-                            "  Warning: failed to process {}: {}",
-                            entry_path.display(),
-                            e
-                        );
+                        let message = format!(
+                            "failed to process {}", entry_path.display());
+                        display_warning(&message, &e);
                         continue;
                     }
                     else
@@ -149,6 +149,16 @@ pub fn process_with_profile(
     }
 
     Ok(())
+}
+
+fn display_error(message: &str, error: &std::io::Error)
+{
+    eprintln!("  Error: {}: {}", message, error);
+}
+
+fn display_warning(message: &str, error: &impl std::fmt::Display)
+{
+    eprintln!("  Warning: {}: {}", message, error);
 }
 
 #[cfg(windows)]
