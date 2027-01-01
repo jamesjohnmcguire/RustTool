@@ -89,26 +89,10 @@ pub fn process_with_profile(
             continue;
         }
 
-        let raw_paths = fs::read_dir(&source);
-
-        let paths = match raw_paths
+        let paths = match open_dir(&source)?
         {
-            Ok(iter) => iter,
-            Err(e) =>
-            {
-                if e.kind() == ErrorKind::PermissionDenied
-                {
-                    let message = format!(
-                        "permission denied reading {}", source.display());
-                    display_warning(&message, &e);
-                    continue;
-                }
-                else
-                {
-                    return Err(e)
-                        .context(format!("Failed to read dir {:?}", source));
-                }
-            }
+            Some(iter) => iter,
+            None => continue,
         };
 
         for entry in paths
@@ -556,6 +540,30 @@ fn process_entry(
         }
     }
     Ok(())
+}
+
+/// Returns Ok(None) if permission to open the directory is denied.
+fn open_dir(source: &Path) -> Result<Option<ReadDir>>
+{
+    let raw_paths = fs::read_dir(source);
+
+    let paths = match raw_paths
+    {
+        Ok(iter) => Ok(Some(iter)),
+        Err(e) if e.kind() == ErrorKind::PermissionDenied =>
+        {
+            let message = format!(
+                "permission denied reading {}", source.display());
+            display_warning(&message, &e);
+            Ok(None)
+        }
+        Err(e) =>
+        {
+            Err(e).with_context(|| format!("Failed to read dir {:?}", source))
+        }
+    };
+
+    paths
 }
 
 /// Reports what would happen to an item, without moving it.
